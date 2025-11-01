@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Tribute to INDIAN Army - Final Animation</title>
+    <style>
+        /* --- GLOBAL STYLES --- */
+        body {
+            background-color: #7aa9e2; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; 
+            font-family: sans-serif;
+        }
+        
+        /* --- TANK MOVEMENT ANIMATION --- */
+        @keyframes moveTank {
+            0% { transform: translateX(-100px); }
+            50% { transform: translateX(100px); }
+            100% { transform: translateX(-100px); }
+        }
+
+        /* --- TRACK ROLLING ANIMATION --- */
+        /* This keyframe shifts the background of the track div to simulate wheel movement */
+        @keyframes trackRoll {
+            from { background-position: 0 0; }
+            to { background-position: -100px 0; } /* Shift background 60px left */
+        }
+        
+        /* --- PROJECTILE ANIMATION KEYFRAMES (Unchanged) --- */
+        @keyframes fireProjectile {
+            0% { opacity: 1; transform: translate(0, 0); }
+            100% { opacity: 0; transform: translate(500px, -200px); }
+        }
+
+        /* --- TANK CONTAINER (APPLYING moveTank) --- */
+        .tank-container {
+            position: relative;
+            bottom: 10vh;
+            animation: moveTank 10s ease-in-out infinite; 
+        }
+
+        /* --- THE TANK BODY --- */
+        .tank {
+            height: 100px;
+            width: 400px;
+            background-color: #556b2f; 
+            border-radius: 15px 15px 0 0;
+            position: relative;
+            border: 5px solid #333;
+            transition: transform 0.1s; 
+        }
+        
+        /* --- TANK TRACKS --- */
+        .track {
+            position: absolute;
+            bottom: -30px;
+            width: 100%;
+            height: 30px;
+            background-color: #333;
+            border-radius: 0 0 10px 10px;
+            
+            /* Add track pattern */
+            background-image: repeating-linear-gradient(
+                90deg, 
+                #222, 
+                #222 10px, 
+                #333 10px, 
+                #333 20px
+            );
+            
+            /* Apply the rolling animation */
+            animation: trackRoll 0.5s linear infinite; 
+        }
+
+        /* --- TANK WHEELS (The :before and :after pseudo-elements are used as wheels) --- */
+        .track::before, .track::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            width: 20px;
+            height: 20px;
+            background-color: #222;
+            border-radius: 50%;
+            z-index: 4; /* Ensure wheels are on top of the track pattern */
+        }
+
+        .track::before { left: 10px; }
+        .track::after { right: 10px; }
+
+
+        /* --- GUN, PROJECTILE, RECOIL (Unchanged) --- */
+        .turret { position: absolute; top: -40px; left: 100px; width: 150px; height: 60px; background-color: #556b2f; border-radius: 50%; border: 5px solid #333; z-index: 3;}
+        .gun { position: absolute; top: -10px; left: 200px; width: 150px; height: 20px; background-color: #333; border-radius: 5px; transform: rotate(350deg); transition: left 0.1s, transform 0.1s; z-index: 1;}
+        .projectile { position: absolute; top: -15px; left: 350px; width: 10px; height: 10px; background-color: #ffcc00; border-radius: 50%; opacity: 0; z-index: 2;}
+        .projectile.firing { animation: fireProjectile 1s ease-out forwards;}
+        .tank.recoil { transform: translateX(-10px); }
+        .gun.recoil { left: 190px; }
+        .flag-pole { position: absolute; top: -120px; left: 300px; width: 5px; height: 70px; background-color: #333; z-index: 10; }
+        .flag { position: absolute; top: -120px; left: 200px; width: 100px; height: 60px; background: linear-gradient(to bottom, #ff9933 33.3%, #ffffff 33.3%, #ffffff 66.6%, #138808 66.6%); border: 1px solid #333; z-index: 5;}
+        .flag::after { content: '•'; color: #000080; font-size: 24px; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); line-height: 0;}
+    </style>
+</head>
+<body>
+
+    <h1>A Tribute to INDIAN Army (Moving Tracks & Firing)</h1>
+
+    <div class="tank-container">
+        
+        <div class="flag-pole"></div>
+        <div class="flag"></div>
+        
+        <div class="projectile" id="projectile-fx"></div>
+
+        <div class="tank" id="tank-body">
+            <div class="turret"></div>
+            <div class="gun" id="tank-gun"></div>
+            <div class="track"></div> 
+        </div>
+    </div>
+    
+    <button onclick="simulateShoot()">**FIRE CANNON!**</button>
+
+    <audio id="shoot-sound" src="cannon_fire.mp3" preload="auto"></audio> 
+
+
+    <script>
+        function simulateShoot() {
+            const tank = document.getElementById('tank-body');
+            const gun = document.getElementById('tank-gun');
+            const projectile = document.getElementById('projectile-fx');
+            const sound = document.getElementById('shoot-sound');
+
+            // --- 1. SOUND EFFECT ---
+            // A working sound effect requires a file named 'cannon_fire.mp3' in the same folder.
+            if (sound) {
+                // Rewind the sound to the start and play it
+                sound.currentTime = 0; 
+                sound.play().catch(e => console.error("Could not play sound:", e));
+            } else {
+                console.log("Sound element not found or file missing.");
+            }
+
+            // --- 2. FIRING (Reset and Start Animation) ---
+            projectile.style.animation = 'none';
+            void projectile.offsetWidth; // Trigger reflow
+            projectile.classList.add('firing');
+            projectile.style.animation = 'fireProjectile 1s ease-out forwards';
+
+
+            // --- 3. RECOIL (Apply and Remove Class) ---
+            tank.classList.add('recoil');
+            gun.classList.add('recoil');
+
+            setTimeout(() => {
+                tank.classList.remove('recoil');
+                gun.classList.remove('recoil');
+            }, 100); 
+
+            // --- 4. CLEANUP ---
+            setTimeout(() => {
+                projectile.classList.remove('firing');
+            }, 1000); 
+        }
+    </script>
+
+</body>
+</html>
